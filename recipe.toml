@@ -1,0 +1,84 @@
+# Recipe defaults for Qwen3.8-Flash-Next-Uncensored EXL3 4.00 bpw v3 (mul1) + DFlash2
+# on a single 256 GB Apple M5 Ultra Mac Studio (TensorFold native Metal 4 NAX, 1M context).
+
+[model]
+base_model = "orcarouter/Qwen3.8-Flash-Next-Uncensored"
+base_revision = "32ad330823b0b384ee6fc314a9792c7fc1e97e88"
+served_name = "Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw-v3"
+alias = "Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw"
+weights_status = "Reproduce locally with run_quant_v3.sh (128.08 GB / 119.3 GiB on disk; not yet uploaded to Hugging Face)"
+format = "exl3"
+codebook = "mul1"
+expert_bits = 4.0
+backbone_disk_format = "bf16"
+backbone_runtime_format = "q4_1_g32_nax (lm_head/routers/k/v/indexer/block_inject kept in q8/bf16)"
+ple_format = "fp8_e4m3 (disk-mapped, 51.2 GB)"
+vision_format = "bf16 (1.75 GiB with scratch at 4096 image tokens)"
+max_position_embeddings = 1048576
+
+[quantizer]
+tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_branch = "feat/exl3-quant-v3"
+tensorfold_sha = "cab1fa667d8c9bf74ba965dc5daad469c50b3491"
+calibration = "48 x 1024 tokens (49,152 tokens)"
+flags = "--bits 4.0 --codebook mul1 --exact --per-group-g --intra-tile-weights --block-actorder --swiglu-balance --adaptive-eb --lam-gu-eye 0.02 --dn-suh-alpha 0.10"
+duration_min = 113.1
+gu_snr_db_mean = 22.50
+dn_snr_db_mean = 22.73
+
+[engine]
+tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_branch = "feat/qwen38-exl3-metal4-latest"
+tensorfold_sha = "0c19d7c5ddc297836671acf19e8212f7cdb2900b"
+minimum_zig_version = "0.17.0"
+build_cmd = "zig build native -Doptimize=ReleaseFast"
+binary_sha256 = "6602ea7214484b7d104530e857699b9adb717efd5d16c7271fb498758fb9b08b"
+
+[local]
+host = "0.0.0.0"
+port = 8888
+wired_limit_mb = 235520
+
+[serve]
+context = 1048576
+max_tokens = 32768
+prompt_cache_gib = 12
+keep_warm = 86400
+parallel = 1
+thinking_default = false
+temperature = 0.7
+top_p = 0.95
+top_k = 20
+loop_guard = true
+drafts = true
+drafter_repo = "incoai/Qwen3.8-Flash-Next-DFlash2"
+drafter_revision = "a22a1744e85c17364dcc54a6a420af7135d4c7f6"
+vision = true
+vision_urls = true
+vision_image_tokens = 4096
+vision_max_images = 4
+vision_video_tokens = 16384
+vision_pdf = "auto"
+
+[env]
+TF_METAL4 = "1"
+TF_QWEN4_METAL4_KERNELS = "1"
+TF_QWEN4_Q8_BACKBONE = "1"
+TF_QWEN4_Q4_BACKBONE = "4"
+TF_QWEN4_Q4_NAX = "3"
+TF_QWEN4_EXL3_UNFUSED = "2"
+TF_QWEN4_CONCURRENT = "1"
+TF_QWEN4_DFLASH_Q4 = "6"
+TF_QWEN4_DFLASH_VOCAB = "98304"
+TF_METAL4_SPIN_US = "2000"
+TF_ADAPTIVE_DEPTH = "1"
+TF_INDEXED_SUFFIX = "1"
+TF_SUFFIX_VOTE = "1"
+TF_PLE_READAHEAD = "0"
+TENSORFOLD_NO_UPDATE_CHECK = "1"
+
+[links]
+dossier = "https://recipes.c21r.com/target/qwen38-flashnext-uncensored-exl3-m5/20261217-141828-logic/"
+logic = "https://recipes.c21r.com/logic/qwen38-flashnext-uncensored-exl3-m5/"
+recipe_page = "https://recipes.c21r.com/recipe/qwen38-flashnext-uncensored-exl3-m5-ultra/"
+github = "https://github.com/BobClawblaw/qwen38-flashnext-uncensored-exl3-m5-ultra"

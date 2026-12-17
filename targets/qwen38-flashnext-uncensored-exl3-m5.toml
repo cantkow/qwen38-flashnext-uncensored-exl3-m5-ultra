@@ -1,0 +1,66 @@
+# Qwen3.8-Flash-Next Uncensored (orcarouter/Qwen3.8-Flash-Next-Uncensored) quantized to EXL3 4.00 bpw v3 (mul1)
+# on routed experts + verbatim BF16 backbone/MTP/vision + disk-mapped FP8 PLE (128.08 GB / 119.3 GiB on disk),
+# running on TensorFold native Metal 4 NAX on one 256 GB Apple M5 Ultra (1M context, 1 stream, 12 GiB prompt cache).
+name = "qwen38-flashnext-uncensored-exl3-m5"
+description = "Qwen3.8-Flash-Next Uncensored EXL3 4.00 bpw v3 (cab1fa66, mul1, exact SRAM, per-group-g, intra-tile-weights, block-actorder, Metal 4 NAX, concurrent encoders, unfused m8 EXL3, Q4_g32 NAX backbone (sk16/sk8, Q8 head/routers), DFlash2 Q4_g32 NAX drafts (98k vocab cap), vision, disk-mapped FP8 PLE, 1M context, 1 stream) on one 256 GB Apple M5 Ultra"
+recipe = "https://github.com/BobClawblaw/qwen38-flashnext-uncensored-exl3-m5-ultra"
+url = "http://127.0.0.1:$port"
+model = "Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw-v3"
+model_name = "Qwen3.8-Flash-Next Uncensored (EXL3 4.0 bpw v3)"
+hardware = "1x Apple M5 Ultra (256 GB unified), macOS"
+engine = "TensorFold native, Metal 4 NAX"
+cwd = "$harness_dir"
+
+[vars]
+harness_dir = "CHANGE-ME: this checkout"
+engine_dir = "CHANGE-ME: TensorFold worktree holding the built binary"
+engine_sha = "0c19d7c5ddc297836671acf19e8212f7cdb2900b"
+engine_repo = "https://github.com/BobClawblaw/TensorFold.git"
+server_log = "CHANGE-ME: server log file path"
+suite_dir = "CHANGE-ME: a checkout of the qwen Spark recipe on this machine (quality/ and bench/)"
+port = "8888"
+
+[commands]
+up = "echo 'started externally' && curl -sf $url/health"
+down = "pkill -f 'Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw' || true"
+status = "curl -sf $url/health"
+diagnose = "tail -5 $server_log"
+server_log = "grep 'done chatcmpl-' $server_log | tail -n 1"
+suite = "cd $suite_dir && mkdir -p \"$$HOME/.cache/glm53-flash-quality/tmp\" && TMPDIR=\"$$HOME/.cache/glm53-flash-quality/tmp\" SSL_CERT_FILE=/etc/ssl/cert.pem python3 -m quality.suite --url $url --model $model --out $out --sandbox-image python:3.12-slim --long-max 250000 --workers 4 --streams 4 $args"
+ruler = "cd $suite_dir && python3 bench/ruler.py --url $url --model $model --concurrency $concurrency --json $out $args"
+
+[session]
+up_retries = 1
+up_timeout = 300
+health_wait = 300
+leave_up = true
+
+[[identity]]
+name = "engine_commit"
+cmd = "echo $engine_sha | cut -c1-8"
+
+[[identity]]
+name = "binary_sha256"
+cmd = "shasum -a 256 $engine_dir/zig-out/native/bin/tensorfold-native | cut -c1-64"
+
+[[identity]]
+name = "served_model"
+cmd = "curl -s $${OPENAI_API_KEY:+-H \"Authorization: Bearer $$OPENAI_API_KEY\"} $url/v1/models"
+
+[[identity]]
+name = "chip"
+cmd = "sysctl -n machdep.cpu.brand_string hw.memsize"
+
+[[memory]]
+name = "mac"
+cmd = "memory_pressure | tail -1; sysctl -n vm.swapusage"
+
+[features]
+drafts = true
+structured = true
+sampling = true
+vision_urls = true
+capacity = false
+max_concurrency = 1
+thinking = true
+prompt_cache = true

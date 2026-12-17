@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Example macOS LaunchDaemon for boot-time serving on 0.0.0.0:8888 (starts before GUI login).
+     Copy to /Library/LaunchDaemons/com.tensorfold.qwen38-exl3.plist, replace YOUR_USER and
+     YOUR_API_KEY (or remove TENSORFOLD_API_KEY if unauthenticated), then:
+       sudo chown root:wheel /Library/LaunchDaemons/com.tensorfold.qwen38-exl3.plist
+       sudo chmod 600 /Library/LaunchDaemons/com.tensorfold.qwen38-exl3.plist
+       sudo launchctl enable system/com.tensorfold.qwen38-exl3
+       sudo launchctl bootstrap system /Library/LaunchDaemons/com.tensorfold.qwen38-exl3.plist
+     Pair with a companion daemon setting iogpu.wired_limit_mb=235520 at boot. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.tensorfold.qwen38-exl3</string>
+  <key>UserName</key><string>YOUR_USER</string>
+  <key>GroupName</key><string>staff</string>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>i=0; while [ "$i" -lt 30 ]; do v=$(/usr/sbin/sysctl -n iogpu.wired_limit_mb 2&gt;/dev/null || echo 0); [ "${v:-0}" -ge 235520 ] &amp;&amp; break; /bin/sleep 0.5; i=$((i+1)); done; exec /usr/bin/caffeinate -i -s "$@"</string>
+    <string>_</string>
+    <string>/Users/YOUR_USER/github/TensorFold-qwen38-latest/zig-out/native/bin/tensorfold-native</string>
+    <string>serve</string>
+    <string>/Users/YOUR_USER/models/Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw-v3</string>
+    <string>--drafter</string><string>/Users/YOUR_USER/models/Qwen3.8-Flash-Next-DFlash2</string>
+    <string>--name</string><string>Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw-v3</string>
+    <string>--alias</string><string>Qwen3.8-Flash-Next-Uncensored-EXL3-4bpw</string>
+    <string>--host</string><string>0.0.0.0</string>
+    <string>--port</string><string>8888</string>
+    <string>--parallel</string><string>1</string>
+    <string>--context</string><string>1048576</string>
+    <string>--max-tokens</string><string>32768</string>
+    <string>--no-thinking</string>
+    <string>--temperature</string><string>0.7</string>
+    <string>--top-p</string><string>0.95</string>
+    <string>--top-k</string><string>20</string>
+    <string>--loop-guard</string>
+    <string>--prompt-cache-gib</string><string>12</string>
+    <string>--keep-warm</string><string>86400</string>
+    <string>--vision</string><string>--vision-urls</string><string>--vision-pdf</string>
+    <string>--vision-image-tokens</string><string>4096</string><string>--vision-max-images</string><string>4</string><string>--vision-video-tokens</string><string>16384</string>
+    <string>--dashboard</string>
+    <string>--no-update-check</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/YOUR_USER</string>
+    <key>USER</key><string>YOUR_USER</string>
+    <key>PATH</key><string>/Users/YOUR_USER/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>TF_METAL4</key><string>1</string>
+    <key>TF_QWEN4_METAL4_KERNELS</key><string>1</string>
+    <key>TF_QWEN4_Q8_BACKBONE</key><string>1</string>
+    <key>TF_QWEN4_Q4_BACKBONE</key><string>4</string>
+    <key>TF_QWEN4_Q4_NAX</key><string>3</string>
+    <key>TF_QWEN4_EXL3_UNFUSED</key><string>2</string>
+    <key>TF_QWEN4_CONCURRENT</key><string>1</string>
+    <key>TF_QWEN4_DFLASH_Q4</key><string>6</string>
+    <key>TF_QWEN4_DFLASH_VOCAB</key><string>98304</string>
+    <key>TF_METAL4_SPIN_US</key><string>2000</string>
+    <key>TF_ADAPTIVE_DEPTH</key><string>1</string>
+    <key>TF_INDEXED_SUFFIX</key><string>1</string>
+    <key>TF_SUFFIX_VOTE</key><string>1</string>
+    <key>TF_PLE_READAHEAD</key><string>0</string>
+    <key>TENSORFOLD_API_KEY</key><string>YOUR_API_KEY</string>
+    <key>TENSORFOLD_NO_UPDATE_CHECK</key><string>1</string>
+  </dict>
+  <key>WorkingDirectory</key><string>/Users/YOUR_USER/.cache/tensorfold-qwen38-exl3</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/YOUR_USER/.cache/tensorfold-qwen38-exl3/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOUR_USER/.cache/tensorfold-qwen38-exl3/launchd.log</string>
+</dict>
+</plist>

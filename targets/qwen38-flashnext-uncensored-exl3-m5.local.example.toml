@@ -1,0 +1,7 @@
+# Copy to qwen38-flashnext-uncensored-exl3-m5.local.toml (git-ignored) and fill in local paths.
+[vars]
+harness_dir = "/path/to/recipe-harness"
+engine_dir = "/path/to/TensorFold-qwen38-latest"
+server_log = "/path/to/.cache/tensorfold-qwen38-exl3/launchd.log"
+suite_dir = "/path/to/qwen38-flashnext-int4mixed-2x-dgx-sparks"
+port = "8888"

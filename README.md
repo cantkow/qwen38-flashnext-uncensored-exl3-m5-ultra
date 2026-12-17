@@ -170,3 +170,29 @@ Live interactive results (side-by-side Before/After replies and full Chain of Th
 | structured | 18/18 obey, drafted == plain 12/12; a bad regex -> 400 |
 | tools | 5/5 tool cases right |
 
+
+### 3D voxel diorama benchmarks (opt-in, `0c19d7c5dd`)
+
+Live interactive showcase: [Voxel Modality Gallery](https://recipes.c21r.com/modalities/voxel/) | [Target Dossier](https://recipes.c21r.com/target/qwen38-flashnext-uncensored-exl3-m5/)
+
+Both scenes were run unmodified with `recipe-harness` (`temperature=0.6`, `top_p=0.95`, `seed=42`, `mode=both`, `direct_max_tokens=32768`, `thinking_budget=24576`, `thinking_max_tokens=65536`). All four generations are recorded raw (`0/2` PASS on each scene; `(0px)` in the overview summary badge reflects unmeasured z-fighting because headless Chrome hit a JS error before exposing `window.__VOXEL_HARNESS`).
+
+#### Terraced Aqueduct & Botanical Glasshouse (`20261217-153032-voxel`)
+
+[Interactive Direct Scene](https://recipes.c21r.com/voxel/qwen38-flashnext-uncensored-exl3-m5/terraced-aqueduct-glasshouse.direct.scene.html) | [Interactive Thinking Scene](https://recipes.c21r.com/voxel/qwen38-flashnext-uncensored-exl3-m5/terraced-aqueduct-glasshouse.thinking.scene.html) | [Run Dossier](https://recipes.c21r.com/target/qwen38-flashnext-uncensored-exl3-m5/20261217-153032-voxel/)
+
+| Mode | Status | Themes | Tokens | Reasoning chars | Render | Decode tok/s |
+|---|---|---:|---:|---:|---|---:|
+| `direct` | **FAIL** | 6/6 | 14,118 | 0 | `err` (`TypeError` reading `push` in `buildTerrain`) | 156.7 |
+| `thinking` | **FAIL** | 6/6 | 42,880 | 72,430 | `err` (`SyntaxError`: duplicate `const rad` in `setOrbitAngle`) | 134.3 |
+
+#### Sunken Coral Metro Station (`20261217-153802-voxel-coral`)
+
+[Interactive Direct Scene](https://recipes.c21r.com/voxel/qwen38-flashnext-uncensored-exl3-m5/sunken-coral-metro.direct.scene.html) | [Interactive Thinking Scene](https://recipes.c21r.com/voxel/qwen38-flashnext-uncensored-exl3-m5/sunken-coral-metro.thinking.scene.html) | [Run Dossier](https://recipes.c21r.com/target/qwen38-flashnext-uncensored-exl3-m5/20261217-153802-voxel-coral/)
+
+| Mode | Status | Themes | Tokens | Reasoning chars | Render | Decode tok/s |
+|---|---|---:|---:|---:|---|---:|
+| `direct` | **FAIL** | 2/6 | 2,193 | 0 | `skipped` (repetition loop on `autoRotateSpeed`) | 252.4 |
+| `thinking` | **FAIL** | 6/6 | 40,898 | 75,168 | `err` (`ReferenceError: x0 is not defined` in strict module) | 130.4 |
+
+Notes: The three full-size (`33-38 KB`) scenes each fail on a single-line JS typo emitted by the model: `terraced-aqueduct` `direct` pushes to `root.userData.grass`/`cobble` before initializing them; `terraced-aqueduct` `thinking` redeclares parameter `rad` as `const rad`; `sunken-coral-metro` `thinking` writes `setVoxel(x0=a, ...)` inside a strict ES module. `sunken-coral-metro` `direct` entered a repetition loop on `controls.autoRotateSpeed` and was halted by `--loop-guard`. (For reference, the official-base Q8-backbone v3 build also scored `0/2` on both scenes.)

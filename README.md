@@ -34,7 +34,7 @@ Need 0-ULP bit-exact parity with the Q8 backbone? Set `TF_QWEN4_Q4_BACKBONE=0` a
 ## Quantization Recipe
 
 - **Architecture:** 48 layers (36 GDN linear + 12 QSA sparse attention), `hidden_size = 2560`, 512 routed experts, top-10, `moe_intermediate_size = 640`, `shared_expert_intermediate_size = 640`, `vocab_size = 248320`, native vision tower, FP8 PLE table (`ple_layers = [1]`).
-- **Quantizer backend:** `BobClawblaw/TensorFold` branch [`feat/exl3-quant-v3`](https://github.com/BobClawblaw/TensorFold/tree/feat/exl3-quant-v3) (`cab1fa667d8c9bf74ba965dc5daad469c50b3491`, `tools/exl3_quant/bridge_v3.py` + `zig/build/exl3_quant.zig`).
+- **Quantizer backend:** `cantkow/TensorFold` branch [`feat/exl3-quant-v3`](https://github.com/cantkow/TensorFold/tree/feat/exl3-quant-v3) (`cab1fa667d8c9bf74ba965dc5daad469c50b3491`, `tools/exl3_quant/bridge_v3.py` + `zig/build/exl3_quant.zig`).
 - **Routed experts (`73,728` `mul1` tensors, `65.90 GB`):** EXL3 `4.00 bpw` (`mul1`, `halves=8`), `qep=True`, `exact=True`, `per_group_g=True`, `intra_tile_weights=True`, `block_actorder=True`, `refine_pass=False`, `48 x 1024 = 49,152` calibration tokens.
 - **Per-layer quality ([`evidence/conversion_stats.json`](evidence/conversion_stats.json)):** `113.1 min` total on 1x M5 Ultra; `gu_snr` mean `22.50 dB` (range `22.05-22.65 dB`, mean proxy `0.04351`); `dn_snr` mean `22.73 dB` (range `22.50-23.01 dB`, mean proxy `0.05620`).
 - **Non-expert weights (`62.17 GB`):** Backbone, MTP head, and vision tower stored verbatim in BF16 (backbone quantized on-the-fly at load); PLE stored as 8 FP8 E4M3 shards (`amax = 0.0894`, quantized in `125.3s`).
@@ -42,7 +42,7 @@ Need 0-ULP bit-exact parity with the Q8 backbone? Set `TF_QWEN4_Q4_BACKBONE=0` a
 
 ## Engine Optimizations (`0c19d7c5dd`)
 
-All flags below are opt-in (default `0`) on [`feat/qwen38-exl3-metal4-latest`](https://github.com/BobClawblaw/TensorFold/tree/feat/qwen38-exl3-metal4-latest):
+All flags below are opt-in (default `0`) on [`feat/qwen38-exl3-metal4-latest`](https://github.com/cantkow/TensorFold/tree/feat/qwen38-exl3-metal4-latest):
 
 - `TF_QWEN4_CONCURRENT=1`: Switches compute encoder from `.serial` to `.concurrent`, removing 301 full device-flush barriers per round (0-ULP bit-exact).
 - `TF_QWEN4_EXL3_UNFUSED=2`: Unfused `m8` EXL3 MoE path (avoids dual-die `coherent(device)` + `seq_cst` stalls, saves `~1.0-1.2 ms/rnd`, 0-ULP bit-exact).
@@ -64,7 +64,7 @@ sudo sysctl -w iogpu.wired_limit_mb=235520
 ### 2. Build TensorFold Native (Zig 0.17.0, macOS Metal 4)
 
 ```bash
-git clone --branch feat/qwen38-exl3-metal4-latest https://github.com/BobClawblaw/TensorFold.git ~/github/TensorFold-qwen38-latest
+git clone --branch feat/qwen38-exl3-metal4-latest https://github.com/cantkow/TensorFold.git ~/github/TensorFold-qwen38-latest
 cd ~/github/TensorFold-qwen38-latest
 git checkout 0c19d7c5ddc297836671acf19e8212f7cdb2900b
 zig build native -Doptimize=ReleaseFast

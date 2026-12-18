@@ -17,7 +17,7 @@ vision_format = "bf16 (1.75 GiB with scratch at 4096 image tokens)"
 max_position_embeddings = 1048576
 
 [quantizer]
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "feat/exl3-quant-v3"
 tensorfold_sha = "cab1fa667d8c9bf74ba965dc5daad469c50b3491"
 calibration = "48 x 1024 tokens (49,152 tokens)"
@@ -27,7 +27,7 @@ gu_snr_db_mean = 22.50
 dn_snr_db_mean = 22.73
 
 [engine]
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "feat/qwen38-exl3-metal4-latest"
 tensorfold_sha = "0c19d7c5ddc297836671acf19e8212f7cdb2900b"
 minimum_zig_version = "0.17.0"
@@ -81,4 +81,4 @@ TENSORFOLD_NO_UPDATE_CHECK = "1"
 dossier = "https://recipes.c21r.com/target/qwen38-flashnext-uncensored-exl3-m5/20261217-141828-logic/"
 logic = "https://recipes.c21r.com/logic/qwen38-flashnext-uncensored-exl3-m5/"
 recipe_page = "https://recipes.c21r.com/recipe/qwen38-flashnext-uncensored-exl3-m5-ultra/"
-github = "https://github.com/BobClawblaw/qwen38-flashnext-uncensored-exl3-m5-ultra"
+github = "https://github.com/cantkow/qwen38-flashnext-uncensored-exl3-m5-ultra"
